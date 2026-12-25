@@ -15,6 +15,7 @@ struct ContentView: View {
 
     @State private var searchText = ""
     @State private var selectedID: ClipboardItem.ID?
+    @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @FocusState private var searchFocused: Bool
 
     private var filteredItems: [ClipboardItem] {
@@ -71,6 +72,16 @@ struct ContentView: View {
                             Text("\(limit) items").tag(limit)
                         }
                     }
+
+                    Divider()
+
+                    Toggle(
+                        "Launch at Login",
+                        isOn: Binding(
+                            get: { launchAtLogin },
+                            set: { setLaunchAtLogin($0) }
+                        )
+                    )
                 } label: {
                     Image(systemName: "gearshape")
                 }
@@ -90,9 +101,21 @@ struct ContentView: View {
         .onChange(of: searchText) {
             selectedID = nil
         }
+        .onAppear {
+            launchAtLogin = LaunchAtLogin.isEnabled
+        }
         .task {
             searchFocused = true
         }
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            try LaunchAtLogin.setEnabled(enabled)
+        } catch {
+            print("CopasLah: failed to update Launch at Login (\(error))")
+        }
+        launchAtLogin = LaunchAtLogin.isEnabled
     }
 
     private func itemRow(_ item: ClipboardItem) -> some View {
