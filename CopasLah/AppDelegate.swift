@@ -1,13 +1,18 @@
 import AppKit
+import SwiftData
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let store = ClipboardStore()
+    private var modelContainer: ModelContainer?
     private var watcher: PasteboardWatcher?
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let container = makeModelContainer()
+        modelContainer = container
+        let store = ClipboardStore(context: container.mainContext)
+
         let watcher = PasteboardWatcher(store: store)
         watcher.start()
         self.watcher = watcher
@@ -38,6 +43,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.action = #selector(togglePopover)
         }
         statusItem = item
+    }
+
+    private func makeModelContainer() -> ModelContainer {
+        do {
+            return try ModelContainer(for: ClipboardItem.self)
+        } catch {
+            print("CopasLah: falling back to in-memory history (\(error))")
+            let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+            return try! ModelContainer(for: ClipboardItem.self, configurations: configuration)
+        }
     }
 
     @objc private func togglePopover() {

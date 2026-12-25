@@ -5,10 +5,11 @@
 //  Created by Kristoff on 25/12/26.
 //
 
+import SwiftData
 import SwiftUI
 
 struct ContentView: View {
-    let store: ClipboardStore
+    @Bindable var store: ClipboardStore
     let onCopy: (String) -> Void
     let onClose: () -> Void
 
@@ -63,6 +64,18 @@ struct ContentView: View {
                 .disabled(store.items.isEmpty)
 
                 Spacer()
+
+                Menu {
+                    Picker("History Limit", selection: $store.historyLimit) {
+                        ForEach([50, 100, 200, 500], id: \.self) { limit in
+                            Text("\(limit) items").tag(limit)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
 
                 Button("Quit") {
                     NSApp.terminate(nil)
@@ -128,7 +141,11 @@ struct ContentView: View {
 }
 
 #Preview {
-    let store = ClipboardStore()
+    let container = try! ModelContainer(
+        for: ClipboardItem.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let store = ClipboardStore(context: container.mainContext)
     store.capture("Hello from CopasLah")
     store.capture("A second copied snippet")
     return ContentView(store: store, onCopy: { _ in }, onClose: {})
