@@ -5,6 +5,7 @@
 //  Created by Kristoff on 25/12/26.
 //
 
+import AppKit
 import SwiftData
 import SwiftUI
 
@@ -15,16 +16,33 @@ struct ContentView: View {
 
     @State private var searchText = ""
     @State private var selectedID: ClipboardItem.ID?
+    @State private var scrollRequest: ClipboardItem.ID?
+    @State private var keyboardPointerLocation: CGPoint?
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @FocusState private var searchFocused: Bool
 
+    private var trimmedQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private var filteredItems: [ClipboardItem] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = trimmedQuery
         guard !query.isEmpty else { return store.items }
         return store.items.filter { $0.text.localizedCaseInsensitiveContains(query) }
     }
 
+    private func itemCountLabel(filteredCount: Int) -> String {
+        let total = store.items.count
+        if trimmedQuery.isEmpty {
+            return total == 1 ? "1 item" : "\(total) items"
+        }
+        return "\(filteredCount) of \(total)"
+    }
+
     var body: some View {
+        let items = filteredItems
+        let lastID = items.last?.id
+
         VStack(alignment: .leading, spacing: 8) {
             TextField("Search", text: $searchText)
                 .textFieldStyle(.roundedBorder)
@@ -40,16 +58,28 @@ struct ContentView: View {
                     moveSelection(-1)
                     return .handled
                 }
+                .padding(.horizontal)
 
-            if filteredItems.isEmpty {
+            if items.isEmpty {
                 Text(store.items.isEmpty ? "No clipboard history yet." : "No matches.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal)
             } else {
-                ScrollView {
-                    LazyVStack(spacing: 2) {
-                        ForEach(filteredItems) { item in
-                            itemRow(item)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(items) { item in
+                                itemRow(item, isLast: item.id == lastID)
+                                    .id(item.id)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .onChange(of: scrollRequest) {
+                        guard let scrollRequest else { return }
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            proxy.scrollTo(scrollRequest, anchor: nil)
                         }
                     }
                 }
@@ -61,8 +91,15 @@ struct ContentView: View {
                 Button("Clear History") {
                     store.clear()
                     selectedID = nil
+                    scrollRequest = nil
                 }
                 .disabled(store.items.isEmpty)
+
+                Text(itemCountLabel(filteredCount: items.count))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
 
                 Spacer()
 
@@ -92,14 +129,16 @@ struct ContentView: View {
                     NSApp.terminate(nil)
                 }
             }
+            .padding(.horizontal)
         }
-        .padding()
+        .padding(.vertical)
         .frame(width: 360, height: 420)
         .onExitCommand {
             onClose()
         }
         .onChange(of: searchText) {
             selectedID = nil
+            scrollRequest = nil
         }
         .onAppear {
             launchAtLogin = LaunchAtLogin.isEnabled
@@ -118,21 +157,37 @@ struct ContentView: View {
         launchAtLogin = LaunchAtLogin.isEnabled
     }
 
-    private func itemRow(_ item: ClipboardItem) -> some View {
+    private func itemRow(_ item: ClipboardItem, isLast: Bool) -> some View {
         Button {
             copy(item)
         } label: {
-            Text(item.text)
-                .lineLimit(2)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 6)
-                .padding(.horizontal, 8)
-                .background(selectedID == item.id ? Color.accentColor.opacity(0.2) : Color.clear)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .contentShape(Rectangle())
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(item.text)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(item.createdAt, style: .relative)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selectedID == item.id ? Color.accentColor.opacity(0.2) : Color.clear)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .bottom) {
+            if !isLast {
+                Divider()
+            }
+        }
+        .onHover { hovering in
+            if hovering, NSEvent.mouseLocation != keyboardPointerLocation {
+                selectedID = item.id
+            }
+        }
     }
 
     private func copy(_ item: ClipboardItem) {
@@ -155,11 +210,15 @@ struct ContentView: View {
               let index = items.firstIndex(where: { $0.id == currentID })
         else {
             selectedID = delta > 0 ? items.first?.id : items.last?.id
+            scrollRequest = selectedID
+            keyboardPointerLocation = NSEvent.mouseLocation
             return
         }
 
         let nextIndex = min(max(index + delta, 0), items.count - 1)
         selectedID = items[nextIndex].id
+        scrollRequest = selectedID
+        keyboardPointerLocation = NSEvent.mouseLocation
     }
 }
 
