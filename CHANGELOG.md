@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SwiftData-backed persistent clipboard history that survives relaunches
 - Configurable history limit (default 100) selectable from the popover's gear menu
 
+### Changed
+
+- Popover list rows now use full-bleed styles with hairline dividers, full-width hover/selection fill, per-item relative timestamps, and a footer item count
+- Hovering a row selects it, and keyboard navigation scrolls the selected row into view
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
