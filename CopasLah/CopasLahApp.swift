@@ -1,17 +1,12 @@
-//
-//  CopasLahApp.swift
-//  CopasLah
-//
-//  Created by Kristoff on 25/12/26.
-//
-
 import SwiftUI
 
 @main
 struct CopasLahApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        Settings {
+            EmptyView()
         }
     }
 }
