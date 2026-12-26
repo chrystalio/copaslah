@@ -152,7 +152,13 @@ struct ContentView: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 6)
-                .background(.bar)
+                .background(
+                    LinearGradient(
+                        colors: [Color.primary.opacity(0), Color.primary.opacity(0.08)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
             }
         }
         .padding(.top, 12)
