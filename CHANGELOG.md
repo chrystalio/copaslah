@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Popover list rows now use full-bleed styles with hairline dividers, full-width hover/selection fill, per-item relative timestamps (minute granularity, with "now" under a minute), and a footer item count
 - Hovering a row selects it, and keyboard navigation scrolls the selected row into view
 - Footer redesigned into a full-width bar: item count on the left, icon-only Clear History, Settings, and Quit controls on the right
+- Footer background is now a subtle bottom-fading gradient instead of a flat bar fill
 
 ## [0.1.0] - 2026-12-25
 
