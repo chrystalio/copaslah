@@ -17,6 +17,7 @@ No network requests, no telemetry, no background daemons — everything stays on
 - Click any entry (or press Enter) to copy it back and close the popover
 - Live, case-insensitive search
 - Keyboard navigation: ↑/↓ to select, Enter to copy, Esc to close
+- Global keyboard shortcut (default ⌥⇧V) to toggle the popover from any app; record a new shortcut from the gear menu
 - Clear History and Quit controls
 - Copying from CopasLah does not trigger a duplicate capture (self-write guard)
 
@@ -48,6 +49,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 
 Clear History empties the list immediately. The gear menu sets the history limit. Quit exits the app.
 
+The global shortcut (default ⌥⇧V) toggles the popover from any app; change or reset it from the gear menu.
+
 ## Privacy & Safety
 
 - Reads and writes only the system pasteboard (`NSPasteboard.general`).
@@ -65,6 +68,8 @@ CopasLah/
 ├── ClipboardStore.swift     SwiftData @Model ClipboardItem + observable store (dedup, cap, limit)
 ├── PasteboardWatcher.swift  Polls NSPasteboard changeCount, captures text, filters private types, suppresses self-writes
 ├── LaunchAtLogin.swift      Launch at Login toggle backed by SMAppService.mainApp
+├── HotkeyShortcut.swift     Shortcut model: keyCode + Carbon modifiers, UserDefaults persistence, display symbols
+├── HotkeyController.swift   Carbon global hotkey registration, suspend/resume, shortcut changes
 └── ContentView.swift        Popover UI: search, list, keyboard navigation, gear menu, Clear/Quit
 docs/
 └── PRD.md                   Product requirements and roadmap
@@ -78,6 +83,6 @@ docs/
 
 ## Roadmap
 
-- **v1.0:** global hotkey, opt-in auto-paste (Accessibility), rich media support
+- **v1.0:** opt-in auto-paste (Accessibility), rich media support
 
 See [docs/PRD.md](docs/PRD.md) for full requirements, risks, and open questions.

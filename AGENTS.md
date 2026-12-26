@@ -13,3 +13,5 @@ Add important architectural decisions and patterns here.
 
 ## Common Workflows
 Document frequently used workflows and commands here.
+
+Run the shortcut model check: `swiftc -swift-version 5 CopasLah/HotkeyShortcut.swift scripts/hotkey-check/main.swift -o /tmp/hotkey-check && /tmp/hotkey-check`
