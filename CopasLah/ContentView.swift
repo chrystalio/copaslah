@@ -85,53 +85,77 @@ struct ContentView: View {
                 }
             }
 
-            Divider()
+            VStack(spacing: 0) {
+                Divider()
 
-            HStack {
-                Button("Clear History") {
-                    store.clear()
-                    selectedID = nil
-                    scrollRequest = nil
-                }
-                .disabled(store.items.isEmpty)
+                HStack(spacing: 4) {
+                    Text(itemCountLabel(filteredCount: items.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
 
-                Text(itemCountLabel(filteredCount: items.count))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .fixedSize()
+                    Spacer(minLength: 8)
 
-                Spacer()
-
-                Menu {
-                    Picker("History Limit", selection: $store.historyLimit) {
-                        ForEach([50, 100, 200, 500], id: \.self) { limit in
-                            Text("\(limit) items").tag(limit)
-                        }
+                    Button {
+                        store.clear()
+                        selectedID = nil
+                        scrollRequest = nil
+                    } label: {
+                        Image(systemName: "trash")
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.borderless)
+                    .disabled(store.items.isEmpty)
+                    .help("Clear History")
+                    .accessibilityLabel("Clear History")
 
-                    Divider()
+                    Menu {
+                        Picker("History Limit", selection: $store.historyLimit) {
+                            ForEach([50, 100, 200, 500], id: \.self) { limit in
+                                Text("\(limit) items").tag(limit)
+                            }
+                        }
 
-                    Toggle(
-                        "Launch at Login",
-                        isOn: Binding(
-                            get: { launchAtLogin },
-                            set: { setLaunchAtLogin($0) }
+                        Divider()
+
+                        Toggle(
+                            "Launch at Login",
+                            isOn: Binding(
+                                get: { launchAtLogin },
+                                set: { setLaunchAtLogin($0) }
+                            )
                         )
-                    )
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .help("Settings")
+                    .accessibilityLabel("Settings")
 
-                Button("Quit") {
-                    NSApp.terminate(nil)
+                    Button {
+                        NSApp.terminate(nil)
+                    } label: {
+                        Image(systemName: "power")
+                            .frame(width: 24, height: 24)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Quit CopasLah")
+                    .accessibilityLabel("Quit CopasLah")
                 }
+                .padding(.horizontal)
+                .padding(.vertical, 6)
+                .background(.bar)
             }
-            .padding(.horizontal)
         }
-        .padding(.vertical)
+        .padding(.top, 12)
         .frame(width: 360, height: 420)
         .onExitCommand {
             onClose()
@@ -166,10 +190,12 @@ struct ContentView: View {
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(item.createdAt, style: .relative)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
+                TimelineView(.everyMinute) { context in
+                    Text(Self.relativeTimestamp(for: item.createdAt, now: context.date))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
             }
             .padding(.vertical, 8)
             .padding(.horizontal)
@@ -188,6 +214,14 @@ struct ContentView: View {
                 selectedID = item.id
             }
         }
+    }
+
+    private static func relativeTimestamp(for date: Date, now: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.dateTimeStyle = .named
+        let isWithinCurrentMinute = now.timeIntervalSince(date) < 60
+        return formatter.localizedString(for: isWithinCurrentMinute ? now : date, relativeTo: now)
     }
 
     private func copy(_ item: ClipboardItem) {
