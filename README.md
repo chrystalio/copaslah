@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/brand/copaslah-lockup.png" alt="CopasLah logo" width="420">
+</p>
+
 # CopasLah
 
 A lightweight, 100% local macOS menu bar clipboard manager built with SwiftUI. It keeps a searchable history of recently copied text so you can recall and re-copy it from the menu bar.

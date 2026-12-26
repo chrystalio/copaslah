@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hovering a row selects it, and keyboard navigation scrolls the selected row into view
 - Footer redesigned into a full-width bar: item count on the left, icon-only Clear History, Settings, and Quit controls on the right
 - Footer background is now a subtle bottom-fading gradient instead of a flat bar fill
+- App icon and menu bar glyph now use the CopasLah logo mark; README shows the logo lockup
 
 ## [0.1.0] - 2026-12-25
 
