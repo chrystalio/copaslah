@@ -42,10 +42,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
-            button.image = NSImage(
-                systemSymbolName: "doc.on.clipboard",
-                accessibilityDescription: "CopasLah"
-            )
+            let menuBarIcon = NSImage(named: "MenuBarIcon")
+            menuBarIcon?.isTemplate = true
+            button.image = menuBarIcon
+            button.setAccessibilityLabel("CopasLah")
             button.target = self
             button.action = #selector(togglePopover)
         }
