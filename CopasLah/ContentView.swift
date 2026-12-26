@@ -6,11 +6,13 @@
 //
 
 import AppKit
+import Carbon
 import SwiftData
 import SwiftUI
 
 struct ContentView: View {
     @Bindable var store: ClipboardStore
+    let hotkey: HotkeyController
     let onCopy: (String) -> Void
     let onClose: () -> Void
 
@@ -19,6 +21,9 @@ struct ContentView: View {
     @State private var scrollRequest: ClipboardItem.ID?
     @State private var keyboardPointerLocation: CGPoint?
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
+    @State private var isRecordingShortcut = false
+    @State private var shortcutError: String?
+    @State private var shortcutEventMonitor: Any?
     @FocusState private var searchFocused: Bool
 
     private var trimmedQuery: String {
@@ -88,67 +93,91 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 Divider()
 
-                HStack(spacing: 4) {
-                    Text(itemCountLabel(filteredCount: items.count))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
-
-                    Spacer(minLength: 8)
-
-                    Button {
-                        store.clear()
-                        selectedID = nil
-                        scrollRequest = nil
-                    } label: {
-                        Image(systemName: "trash")
-                            .frame(width: 24, height: 24)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.borderless)
-                    .disabled(store.items.isEmpty)
-                    .help("Clear History")
-                    .accessibilityLabel("Clear History")
-
-                    Menu {
-                        Picker("History Limit", selection: $store.historyLimit) {
-                            ForEach([50, 100, 200, 500], id: \.self) { limit in
-                                Text("\(limit) items").tag(limit)
-                            }
+                Group {
+                    if isRecordingShortcut {
+                        HStack(spacing: 8) {
+                            Text(shortcutError ?? "Press a shortcut…")
+                            Spacer(minLength: 8)
+                            Text("Esc to cancel")
+                                .foregroundStyle(.secondary)
                         }
+                        .font(.caption)
+                        .lineLimit(1)
+                        .frame(minHeight: 24)
+                    } else {
+                        HStack(spacing: 4) {
+                            Text(itemCountLabel(filteredCount: items.count))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .fixedSize()
 
-                        Divider()
+                            Spacer(minLength: 8)
 
-                        Toggle(
-                            "Launch at Login",
-                            isOn: Binding(
-                                get: { launchAtLogin },
-                                set: { setLaunchAtLogin($0) }
-                            )
-                        )
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .frame(width: 24, height: 24)
-                            .contentShape(Rectangle())
+                            Button {
+                                store.clear()
+                                selectedID = nil
+                                scrollRequest = nil
+                            } label: {
+                                Image(systemName: "trash")
+                                    .frame(width: 24, height: 24)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(store.items.isEmpty)
+                            .help("Clear History")
+                            .accessibilityLabel("Clear History")
+
+                            Menu {
+                                Picker("History Limit", selection: $store.historyLimit) {
+                                    ForEach([50, 100, 200, 500], id: \.self) { limit in
+                                        Text("\(limit) items").tag(limit)
+                                    }
+                                }
+
+                                Divider()
+
+                                Toggle(
+                                    "Launch at Login",
+                                    isOn: Binding(
+                                        get: { launchAtLogin },
+                                        set: { setLaunchAtLogin($0) }
+                                    )
+                                )
+
+                                Divider()
+
+                                Button("Record Shortcut… (\(hotkey.shortcut.displayString))") {
+                                    beginShortcutRecording()
+                                }
+
+                                Button("Reset to Default") {
+                                    resetShortcut()
+                                }
+                            } label: {
+                                Image(systemName: "gearshape")
+                                    .frame(width: 24, height: 24)
+                                    .contentShape(Rectangle())
+                            }
+                            .menuStyle(.borderlessButton)
+                            .menuIndicator(.hidden)
+                            .fixedSize()
+                            .help("Settings")
+                            .accessibilityLabel("Settings")
+
+                            Button {
+                                NSApp.terminate(nil)
+                            } label: {
+                                Image(systemName: "power")
+                                    .frame(width: 24, height: 24)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .help("Quit CopasLah")
+                            .accessibilityLabel("Quit CopasLah")
+                        }
                     }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("Settings")
-                    .accessibilityLabel("Settings")
-
-                    Button {
-                        NSApp.terminate(nil)
-                    } label: {
-                        Image(systemName: "power")
-                            .frame(width: 24, height: 24)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Quit CopasLah")
-                    .accessibilityLabel("Quit CopasLah")
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 6)
@@ -175,6 +204,59 @@ struct ContentView: View {
         }
         .task {
             searchFocused = true
+        }
+        .onDisappear {
+            if isRecordingShortcut { cancelShortcutRecording() }
+        }
+    }
+
+    private func beginShortcutRecording() {
+        guard !isRecordingShortcut else { return }
+        shortcutError = nil
+        isRecordingShortcut = true
+        hotkey.suspend()
+        shortcutEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
+            handleShortcutEvent(event)
+        }
+    }
+
+    private func cancelShortcutRecording() {
+        stopShortcutMonitor()
+        hotkey.resume()
+        isRecordingShortcut = false
+        shortcutError = nil
+    }
+
+    private func stopShortcutMonitor() {
+        if let monitor = shortcutEventMonitor {
+            NSEvent.removeMonitor(monitor)
+        }
+        shortcutEventMonitor = nil
+    }
+
+    private func handleShortcutEvent(_ event: NSEvent) -> NSEvent? {
+        if event.type == .flagsChanged { return event }
+        if event.keyCode == UInt16(kVK_Escape) {
+            cancelShortcutRecording()
+            return nil
+        }
+        guard let candidate = HotkeyShortcut(from: event) else { return nil }
+        if hotkey.setShortcut(candidate) {
+            stopShortcutMonitor()
+            isRecordingShortcut = false
+            shortcutError = nil
+        } else {
+            shortcutError = "Couldn't register that shortcut."
+        }
+        return nil
+    }
+
+    private func resetShortcut() {
+        if hotkey.setShortcut(.defaultShortcut) {
+            shortcutError = nil
+        } else {
+            beginShortcutRecording()
+            shortcutError = "Couldn't register that shortcut."
         }
     }
 
@@ -270,5 +352,10 @@ struct ContentView: View {
     let store = ClipboardStore(context: container.mainContext)
     store.capture("Hello from CopasLah")
     store.capture("A second copied snippet")
-    return ContentView(store: store, onCopy: { _ in }, onClose: {})
+    return ContentView(
+        store: store,
+        hotkey: HotkeyController(onTrigger: {}),
+        onCopy: { _ in },
+        onClose: {}
+    )
 }

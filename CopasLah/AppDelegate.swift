@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var watcher: PasteboardWatcher?
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
+    private var hotkey: HotkeyController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let container = makeModelContainer()
@@ -17,12 +18,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         watcher.start()
         self.watcher = watcher
 
+        let hotkey = HotkeyController { [weak self] in
+            self?.togglePopover()
+        }
+        self.hotkey = hotkey
+
         let popover = NSPopover()
         popover.behavior = .transient
         popover.animates = false
         popover.contentViewController = NSHostingController(
             rootView: ContentView(
                 store: store,
+                hotkey: hotkey,
                 onCopy: { [weak self] text in
                     self?.watcher?.write(text)
                 },
@@ -43,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.action = #selector(togglePopover)
         }
         statusItem = item
+        hotkey.start()
     }
 
     private func makeModelContainer() -> ModelContainer {
@@ -61,8 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(nil)
         } else {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             NSApp.activate()
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
         }
     }
 }
