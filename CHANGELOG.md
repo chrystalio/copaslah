@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Gear menu marks the shortcut as unavailable when it could not be registered at launch
 - Total stored image data is capped at 200 MB, evicting the oldest image entries first
+- Documented that clipboard history is stored unencrypted on disk (FileVault / Clear History guidance)
 
 ## [0.2.0] - 2026-12-27
 

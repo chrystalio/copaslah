@@ -77,6 +77,7 @@ The global shortcut (default ⌥⇧V) toggles the popover from any app; change o
 
 - Reads and writes only the system pasteboard (`NSPasteboard.general`).
 - Stores history locally in the app's sandbox container via SwiftData (text and image data on disk); nothing leaves your Mac.
+- History is stored unencrypted on disk; enable FileVault and use Clear History to remove sensitive entries (history encryption is out of scope).
 - No network access, no privileged helpers, no launch agents, no system-wide hooks.
 - App Sandbox is enabled.
 - No Accessibility permissions are requested.
