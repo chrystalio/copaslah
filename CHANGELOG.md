@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - XCTest unit suite via SwiftPM (`swift test`) covering image processing, shortcut conversion/persistence, and clipboard store behavior (dedup, limits, 200 MB image cap)
 - MIT license file and README license section
+- GitHub Actions workflows for CI (tests + build) and tagged DMG releases
 
 ## [0.3.0] - 2026-12-27
 

@@ -52,7 +52,7 @@ To build a distributable DMG:
 ./scripts/build-dmg.sh
 ```
 
-It writes `dist/CopasLah-<version>.dmg` (a drag-to-Applications disk image).
+It writes `dist/CopasLah-<version>.dmg` (a drag-to-Applications disk image). Pushing a `v*` tag runs the release workflow, which runs the tests, builds the DMG, and attaches it to the GitHub Release.
 
 To run the unit tests (Swift Package Manager, XCTest):
 

@@ -17,4 +17,5 @@ Document frequently used workflows and commands here.
 Run the shortcut model check: `swiftc -swift-version 5 CopasLah/HotkeyShortcut.swift scripts/hotkey-check/main.swift -o /tmp/hotkey-check && /tmp/hotkey-check`
 Run the image processor check: `swiftc -swift-version 5 CopasLah/ClipboardImage.swift scripts/image-check/main.swift -o /tmp/image-check && /tmp/image-check`
 Build a release DMG: `./scripts/build-dmg.sh`
+Pushing a `v*` tag runs the release workflow (tests, DMG build, GitHub Release upload); branch pushes and PRs run CI.
 Run unit tests: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`
