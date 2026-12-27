@@ -12,6 +12,7 @@ No network requests, no telemetry, no background daemons — everything stays on
 
 - Lives only in the menu bar (no Dock icon, no Cmd+Tab entry)
 - Watches the system clipboard every 0.5s and captures plain-text entries
+- Captures copied images alongside text (original bytes preserved, up to 10 MB), shown with thumbnails and copied back as images
 - Newest-first history, capped at a configurable limit (default 100); re-copying an existing item moves it to the top instead of duplicating it
 - History persists across launches via SwiftData
 - Change the history limit from the gear menu in the popover (50 / 100 / 200 / 500)
@@ -74,6 +75,7 @@ CopasLah/
 ├── LaunchAtLogin.swift      Launch at Login toggle backed by SMAppService.mainApp
 ├── HotkeyShortcut.swift     Shortcut model: keyCode + Carbon modifiers, UserDefaults persistence, display symbols
 ├── HotkeyController.swift   Carbon global hotkey registration, suspend/resume, shortcut changes
+├── ClipboardImage.swift     Image payload model + PNG/thumbnail processing
 └── ContentView.swift        Popover UI: search, list, keyboard navigation, gear menu, Clear/Quit
 docs/
 └── PRD.md                   Product requirements and roadmap
@@ -87,6 +89,6 @@ docs/
 
 ## Roadmap
 
-- **v1.0:** opt-in auto-paste (Accessibility), rich media support
+- **v1.0:** opt-in auto-paste (Accessibility), file references with thumbnails
 
 See [docs/PRD.md](docs/PRD.md) for full requirements, risks, and open questions.
