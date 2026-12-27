@@ -54,6 +54,12 @@ To build a distributable DMG:
 
 It writes `dist/CopasLah-<version>.dmg` (a drag-to-Applications disk image).
 
+To run the unit tests (Swift Package Manager, XCTest):
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+```
+
 ## Install (from the DMG)
 
 1. Open `CopasLah-<version>.dmg`.
@@ -95,9 +101,12 @@ CopasLah/
 ├── HotkeyController.swift   Carbon global hotkey registration, suspend/resume, shortcut changes
 ├── ClipboardImage.swift     Image payload model + PNG/thumbnail processing
 └── ContentView.swift        Popover UI: search, list, keyboard navigation, gear menu, Clear/Quit
+Package.swift                 SwiftPM manifest for the unit test target
+Tests/
+└── CopasLahTests/            XCTest suites: image processor, shortcut model, clipboard store
 scripts/
 ├── build-dmg.sh             Release build + drag-to-Applications DMG
-└── hotkey-check/, image-check/  Model checks (see AGENTS.md)
+└── hotkey-check/, image-check/  Standalone model checks (see AGENTS.md)
 docs/
 └── PRD.md                   Product requirements and roadmap
 ```
