@@ -39,6 +39,7 @@ CopasLah is a lightweight, 100% local macOS menu bar clipboard manager built wit
 * **Persistence privacy**: SwiftData stores plaintext clipboard contents on disk. "Local-only" holds, but users should know captured text sits unencrypted; revisit if secrets become a concern.
 * **Launch at login**: `SMAppService.mainApp` is unreliable for ad-hoc/unsigned builds — signing and `/Applications` placement are prerequisites for testing.
 * **Polling cost**: `changeCount` polling is negligible; keep the check cheap and only read pasteboard contents when the count changes.
+* **Dedup policy**: text entries dedup by exact raw-string comparison — leading/trailing whitespace is significant and not normalized, so snippets that differ only in whitespace stay separate entries.
 * **App Sandbox**: enabled and stays enabled — it isolates storage to the app container and limits what the app can touch. The app stays local-only with zero system permissions.
 * **No private APIs / no system hacks**: stick to documented AppKit/SwiftUI APIs; no `defaults` writes outside the app's own bundle ID, no private frameworks.
 
@@ -83,7 +84,6 @@ Target audience includes non-technical users:
 
 ## Open Questions
 * Should v0.1 ship with the 200-entry in-memory cap, or an even smaller fixed limit?
-* Is dedup on the raw string acceptable, or should leading/trailing whitespace be normalized before comparison?
 * Signing/placement workflow for local builds (needed for Launch at Login testing).
 * Whether v0.2 should encrypt persisted history (e.g., Keychain-derived key) or accept plaintext SwiftData.
 * When is Developer ID signing + notarization worth the paid membership (only needed once others install it)?
