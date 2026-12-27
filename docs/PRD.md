@@ -30,7 +30,7 @@ CopasLah is a lightweight, 100% local macOS menu bar clipboard manager built wit
 | **v0.2 (Polish)** | **Persistence & Limits** | Saves history across reboots via SwiftData, capped at a configurable limit (default 100). Stored plaintext on disk, local-only; privacy limitation acknowledged below. |
 | **v0.2 (Polish)** | **Launch at Login** | Toggleable auto-start using `SMAppService.mainApp`. Requires a code-signed bundle placed in `/Applications`. |
 | **v1.0 (Pro)** | **Global Hotkey** | Toggle the popover from anywhere via a global shortcut (default `⌥⇧V`), registered with Carbon `RegisterEventHotKey`. The shortcut is recordable, changeable, and resettable from the gear menu and persists across launches. Does **not** require Accessibility permissions. |
-| **v1.0 (Pro)** | **Rich Media** | Images are implemented: original pixel data stored losslessly as PNG (10 MB cap), thumbnails shown in the list, and copied back as images. |
+| **v1.0 (Pro)** | **Rich Media** | Images are implemented: original pixel data stored losslessly as PNG (10 MB cap), thumbnails shown in the list, and copied back as images. Total stored image data is capped at 200 MB, evicting the oldest images first. |
 
 ---
 

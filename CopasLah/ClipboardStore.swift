@@ -11,6 +11,7 @@ final class ClipboardItem {
     var imageWidth: Int?
     var imageHeight: Int?
     var imageDigest: Data?
+    var imageByteCount: Int?
 
     init(text: String, createdAt: Date = .now) {
         self.text = text
@@ -24,6 +25,7 @@ final class ClipboardItem {
         self.imageWidth = image.width
         self.imageHeight = image.height
         self.imageDigest = image.digest
+        self.imageByteCount = image.pngData.count
         self.createdAt = createdAt
     }
 }
@@ -36,6 +38,7 @@ extension ClipboardItem {
 @Observable
 final class ClipboardStore {
     static let maxItemBytes = 1_000_000
+    static let maxTotalImageBytes = 200_000_000
     static let defaultHistoryLimit = 100
     static let historyLimitKey = "historyLimit"
 
@@ -104,12 +107,28 @@ final class ClipboardStore {
     }
 
     private func enforceLimit() {
-        guard items.count > historyLimit else { return }
-        for item in items.dropFirst(historyLimit) {
+        let keptItems = Array(items.prefix(historyLimit))
+        var itemsToDelete = Array(items.dropFirst(historyLimit))
+
+        var totalImageBytes = keptItems.reduce(0) { $0 + imageByteCount(for: $1) }
+        if totalImageBytes > Self.maxTotalImageBytes {
+            for item in keptItems.reversed() where item.isImage {
+                guard totalImageBytes > Self.maxTotalImageBytes else { break }
+                totalImageBytes -= imageByteCount(for: item)
+                itemsToDelete.append(item)
+            }
+        }
+
+        guard !itemsToDelete.isEmpty else { return }
+        for item in itemsToDelete {
             context.delete(item)
         }
         save()
         reload()
+    }
+
+    private func imageByteCount(for item: ClipboardItem) -> Int {
+        item.imageByteCount ?? item.imageData?.count ?? 0
     }
 
     private func save() {

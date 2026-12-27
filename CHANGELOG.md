@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Gear menu marks the shortcut as unavailable when it could not be registered at launch
+- Total stored image data is capped at 200 MB, evicting the oldest image entries first
 
 ## [0.2.0] - 2026-12-27
 
