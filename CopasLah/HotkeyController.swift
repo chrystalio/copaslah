@@ -9,6 +9,7 @@ final class HotkeyController {
     fileprivate nonisolated static let hotKeyIdentifier: UInt32 = 1
 
     private(set) var shortcut: HotkeyShortcut
+    private(set) var isShortcutRegistered = false
 
     private let onTrigger: () -> Void
     private let defaults: UserDefaults
@@ -115,9 +116,11 @@ final class HotkeyController {
         )
         guard status == noErr else {
             print("CopasLah: failed to register shortcut (\(status))")
+            isShortcutRegistered = false
             return false
         }
         hotKeyRef = newHotKeyRef
+        isShortcutRegistered = true
         return true
     }
 
@@ -125,6 +128,7 @@ final class HotkeyController {
         guard let hotKeyRef else { return }
         UnregisterEventHotKey(hotKeyRef)
         self.hotKeyRef = nil
+        isShortcutRegistered = false
     }
 }
 

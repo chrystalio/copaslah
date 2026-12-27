@@ -152,7 +152,7 @@ struct ContentView: View {
 
                                 Divider()
 
-                                Button("Record Shortcut… (\(hotkey.shortcut.displayString))") {
+                                Button(shortcutMenuTitle) {
                                     beginShortcutRecording()
                                 }
 
@@ -222,6 +222,13 @@ struct ContentView: View {
         .onDisappear {
             if isRecordingShortcut { cancelShortcutRecording() }
         }
+    }
+
+    private var shortcutMenuTitle: String {
+        let label = hotkey.shortcut.displayString
+        return hotkey.isShortcutRegistered
+            ? "Record Shortcut… (\(label))"
+            : "Record Shortcut… (\(label) — unavailable)"
     }
 
     private func beginShortcutRecording() {
