@@ -4,7 +4,7 @@
 
 # CopasLah
 
-A lightweight, 100% local macOS menu bar clipboard manager built with SwiftUI. It keeps a searchable history of recently copied text so you can recall and re-copy it from the menu bar.
+A lightweight, 100% local macOS menu bar clipboard manager built with SwiftUI. It keeps a searchable history of recently copied text and images so you can recall and re-copy them from the menu bar.
 
 No network requests, no telemetry, no background daemons. Everything stays on your Mac.
 
@@ -70,7 +70,7 @@ The clipboard icon appears in the menu bar; there is no Dock icon.
 
 ## Usage
 
-1. Copy text in any app.
+1. Copy text or an image in any app.
 2. Click the CopasLah icon in the menu bar.
 3. Search or use ↑/↓ to highlight an entry.
 4. Click it or press Enter to copy it back to the clipboard.
@@ -108,7 +108,7 @@ scripts/
 ├── build-dmg.sh             Release build + drag-to-Applications DMG
 └── hotkey-check/, image-check/  Standalone model checks (see AGENTS.md)
 docs/
-└── PRD.md                   Product requirements and roadmap
+└── PRD.md                   Product requirements and current status
 ```
 
 ## Uninstall
@@ -119,7 +119,7 @@ docs/
 
 ## Roadmap
 
-See [docs/PRD.md](docs/PRD.md) for requirements, risks, and open questions.
+No active feature roadmap; see [docs/PRD.md](docs/PRD.md) for scope, limits, and accepted decisions.
 
 ## License
 
