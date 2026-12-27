@@ -104,6 +104,7 @@ struct ContentView: View {
                         .font(.caption)
                         .lineLimit(1)
                         .frame(minHeight: 24)
+                        .accessibilityElement(children: .combine)
                     } else {
                         HStack(spacing: 4) {
                             Text(itemCountLabel(filteredCount: items.count))
@@ -214,6 +215,7 @@ struct ContentView: View {
         guard !isRecordingShortcut else { return }
         shortcutError = nil
         isRecordingShortcut = true
+        searchFocused = false
         hotkey.suspend()
         shortcutEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
             handleShortcutEvent(event)
@@ -225,6 +227,7 @@ struct ContentView: View {
         hotkey.resume()
         isRecordingShortcut = false
         shortcutError = nil
+        searchFocused = true
     }
 
     private func stopShortcutMonitor() {
@@ -236,7 +239,8 @@ struct ContentView: View {
 
     private func handleShortcutEvent(_ event: NSEvent) -> NSEvent? {
         if event.type == .flagsChanged { return event }
-        if event.keyCode == UInt16(kVK_Escape) {
+        let hasModifier = !event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty
+        if event.keyCode == UInt16(kVK_Escape), !hasModifier {
             cancelShortcutRecording()
             return nil
         }
@@ -245,6 +249,7 @@ struct ContentView: View {
             stopShortcutMonitor()
             isRecordingShortcut = false
             shortcutError = nil
+            searchFocused = true
         } else {
             shortcutError = "Couldn't register that shortcut."
         }
@@ -256,7 +261,7 @@ struct ContentView: View {
             shortcutError = nil
         } else {
             beginShortcutRecording()
-            shortcutError = "Couldn't register that shortcut."
+            shortcutError = "Couldn't restore \(HotkeyShortcut.defaultShortcut.displayString) — press a new shortcut."
         }
     }
 
@@ -270,11 +275,12 @@ struct ContentView: View {
     }
 
     private func itemRow(_ item: ClipboardItem, isLast: Bool) -> some View {
-        Button {
+        let isImage = item.isImage
+        return Button {
             copy(item)
         } label: {
-            HStack(alignment: item.isImage ? .center : .firstTextBaseline, spacing: 8) {
-                if item.isImage {
+            HStack(alignment: isImage ? .center : .firstTextBaseline, spacing: 8) {
+                if isImage {
                     imageRowLabel(item)
                 } else {
                     Text(item.text)
@@ -323,11 +329,18 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 40, height: 40)
             }
-            Text("Image · \(item.imageWidth ?? 0)×\(item.imageHeight ?? 0)")
+            Text(imageCaption(item))
+                .font(.caption)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func imageCaption(_ item: ClipboardItem) -> String {
+        guard let width = item.imageWidth, let height = item.imageHeight else { return "Image" }
+        return "Image · \(width)×\(height)"
     }
 
     private static func relativeTimestamp(for date: Date, now: Date) -> String {

@@ -8,8 +8,6 @@ final class HotkeyController {
     fileprivate nonisolated static let hotKeySignature: OSType = 0x43504C48
     fileprivate nonisolated static let hotKeyIdentifier: UInt32 = 1
 
-    private static weak var activeController: HotkeyController?
-
     private(set) var shortcut: HotkeyShortcut
 
     private let onTrigger: () -> Void
@@ -26,10 +24,17 @@ final class HotkeyController {
     }
 
     func start() {
-        Self.activeController = self
-        guard installEventHandlerIfNeeded() else { return }
         guard hotKeyRef == nil else { return }
         register(shortcut)
+    }
+
+    func stop() {
+        unregisterHotKey()
+        if let eventHandlerRef {
+            RemoveEventHandler(eventHandlerRef)
+            self.eventHandlerRef = nil
+        }
+        isSuspended = false
     }
 
     func suspend() {
@@ -66,8 +71,8 @@ final class HotkeyController {
     // MARK: - Carbon handler
 
     /// Invoked by the Carbon event callback, which always runs on the main thread.
-    static func handleHotKeyPress() {
-        activeController?.onTrigger()
+    fileprivate func handleHotKeyPress() {
+        onTrigger()
     }
 
     private func installEventHandlerIfNeeded() -> Bool {
@@ -82,7 +87,7 @@ final class HotkeyController {
             hotKeyEventHandler,
             1,
             &eventType,
-            nil,
+            Unmanaged.passUnretained(self).toOpaque(),
             &eventHandlerRef
         )
         if status != noErr {
@@ -94,6 +99,7 @@ final class HotkeyController {
 
     @discardableResult
     private func register(_ shortcutToRegister: HotkeyShortcut) -> Bool {
+        guard installEventHandlerIfNeeded() else { return false }
         var newHotKeyRef: EventHotKeyRef?
         let hotKeyID = EventHotKeyID(
             signature: Self.hotKeySignature,
@@ -143,10 +149,11 @@ private nonisolated func hotKeyEventHandler(
 
     let isCopasLahHotKey = hotKeyID.signature == HotkeyController.hotKeySignature
         && hotKeyID.id == HotkeyController.hotKeyIdentifier
-    guard isCopasLahHotKey else { return noErr }
+    guard isCopasLahHotKey, let userData else { return noErr }
 
+    let controller = Unmanaged<HotkeyController>.fromOpaque(userData).takeUnretainedValue()
     MainActor.assumeIsolated {
-        HotkeyController.handleHotKeyPress()
+        controller.handleHotKeyPress()
     }
     return noErr
 }

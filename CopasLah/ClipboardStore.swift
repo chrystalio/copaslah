@@ -76,7 +76,7 @@ final class ClipboardStore {
     }
 
     func capture(_ image: ClipboardImage?, createdAt: Date = .now) {
-        guard let image else { return }
+        guard let image, image.pngData.count <= ClipboardImageProcessor.maxBytes else { return }
 
         for existing in items where existing.imageDigest == image.digest {
             context.delete(existing)

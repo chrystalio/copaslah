@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 import ImageIO
 
-nonisolated struct ClipboardImage: Equatable, Sendable {
+nonisolated struct ClipboardImage: Sendable {
     let pngData: Data
     let thumbnailData: Data
     let width: Int
@@ -11,7 +11,7 @@ nonisolated struct ClipboardImage: Equatable, Sendable {
     let digest: Data
 }
 
-nonisolated enum ClipboardCopyPayload: Equatable, Sendable {
+nonisolated enum ClipboardCopyPayload: Sendable {
     case text(String)
     case image(Data)
 }
@@ -41,7 +41,6 @@ nonisolated enum ClipboardImageProcessor {
         let thumbnailOptions: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceThumbnailMaxPixelSize: thumbnailMaxDimension,
-            kCGImageSourceCreateThumbnailWithTransform: true,
         ]
         guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary),
               let thumbnailData = NSBitmapImageRep(cgImage: thumbnail).representation(using: .png, properties: [:])
