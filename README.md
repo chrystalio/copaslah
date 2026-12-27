@@ -23,6 +23,7 @@ No network requests, no telemetry, no background daemons — everything stays on
 - Live, case-insensitive search
 - Keyboard navigation: ↑/↓ to select, Enter to copy, Esc to close
 - Global keyboard shortcut (default ⌥⇧V) to toggle the popover from any app; record a new shortcut from the gear menu
+- App version shown in the gear menu, with a "Check for Updates…" link to the GitHub releases page
 - Clear History and Quit controls
 - Copying from CopasLah does not trigger a duplicate capture (self-write guard)
 
