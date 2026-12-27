@@ -55,3 +55,6 @@ xcuserdata/
 docs/superpowers/
 
 # End of https://www.toptal.com/developers/gitignore/api/macos,xcode
+
+### Local release artifacts ###
+/dist/
