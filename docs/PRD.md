@@ -30,8 +30,7 @@ CopasLah is a lightweight, 100% local macOS menu bar clipboard manager built wit
 | **v0.2 (Polish)** | **Persistence & Limits** | Saves history across reboots via SwiftData, capped at a configurable limit (default 100). Stored plaintext on disk, local-only; privacy limitation acknowledged below. |
 | **v0.2 (Polish)** | **Launch at Login** | Toggleable auto-start using `SMAppService.mainApp`. Requires a code-signed bundle placed in `/Applications`. |
 | **v1.0 (Pro)** | **Global Hotkey** | Toggle the popover from anywhere via a global shortcut (default `⌥⇧V`), registered with Carbon `RegisterEventHotKey`. The shortcut is recordable, changeable, and resettable from the gear menu and persists across launches. Does **not** require Accessibility permissions. |
-| **v1.0 (Pro)** | **Auto-Paste** | Paste directly into the active app using `CGEvent`, guarded by `AXIsProcessTrusted()`. This step alone requires Accessibility permission; show a clear prompt/guidance when it's denied. |
-| **v1.0 (Pro)** | **Rich Media** | Support for images and file paths with lightweight thumbnail caching. |
+| **v1.0 (Pro)** | **Rich Media** | Images are implemented: original pixel data stored losslessly as PNG (10 MB cap), thumbnails shown in the list, and copied back as images. File paths with thumbnails are still planned. |
 
 ---
 
@@ -40,17 +39,17 @@ CopasLah is a lightweight, 100% local macOS menu bar clipboard manager built wit
 * **Persistence privacy**: SwiftData stores plaintext clipboard contents on disk. "Local-only" holds, but users should know captured text sits unencrypted; revisit if secrets become a concern.
 * **Launch at login**: `SMAppService.mainApp` is unreliable for ad-hoc/unsigned builds — signing and `/Applications` placement are prerequisites for testing.
 * **Polling cost**: `changeCount` polling is negligible; keep the check cheap and only read pasteboard contents when the count changes.
-* **App Sandbox**: enabled for v0.1, which isolates storage to the app container and limits what the app can touch. Auto-paste (v1.0) cannot work under the sandbox and will require disabling it — that should be a clearly explained, opted-in trade-off, not a default change to the whole app.
+* **App Sandbox**: enabled and stays enabled — it isolates storage to the app container and limits what the app can touch. The app stays local-only with zero system permissions.
 * **No private APIs / no system hacks**: stick to documented AppKit/SwiftUI APIs; no `defaults` writes outside the app's own bundle ID, no private frameworks.
 
 ---
 
 ## System Footprint & Safety
 Because this is meant to be safe to run on a personal Mac, the app must stay narrowly scoped:
-* **What it touches:** `NSPasteboard.general` (poll `changeCount`, read text, write on click-to-copy) and its own storage only.
-* **What it never does (v0.1):** privileged helpers, launch daemons, kernel extensions, event taps, Apple Events/Automation into other apps, or network calls.
+* **What it touches:** `NSPasteboard.general` (poll `changeCount`, read text and images, write on click-to-copy) and its own storage only.
+* **What it never does:** privileged helpers, launch daemons, kernel extensions, event taps, Apple Events/Automation into other apps, or network calls.
 * **Login item:** the only system setting modified is the optional `SMAppService.mainApp` registration in v0.2, which is visible and removable in System Settings → General → Login Items.
-* **Permissions:** v0.1–v0.2 need **zero** system permissions. v1.0 Accessibility is only requested for auto-paste, only when the user enables it, and the app must remain fully functional without it.
+* **Permissions:** the app needs **zero** system permissions. No Accessibility permission is requested, and auto-paste (which would require it) is out of scope.
 * **Clean exit:** Quit discards in-memory history; Clear History empties the list immediately. Deleting the app leaves no background process behind.
 
 ---
@@ -59,7 +58,7 @@ Because this is meant to be safe to run on a personal Mac, the app must stay nar
 Target audience includes non-technical users:
 * **Install:** distribute as a `.app` inside a `.dmg` (or zipped `.app`); user drags it to `/Applications` and opens it. No installers, no scripts, no sudo.
 * **Gatekeeper:** an unsigned build triggers an "unidentified developer" warning. A warning-free experience requires Developer ID signing + notarization (paid Apple Developer Program). Until then, document the standard right-click → Open workaround and label builds as local/unsigned.
-* **All data in one place:** sandbox container (v0.1) or `~/Library/Application Support/CopasLah` (if sandbox is dropped later). Nothing scattered into `~/Library/Preferences` beyond the app's own defaults domain.
+* **All data in one place:** the sandbox container. Nothing scattered into `~/Library/Preferences` beyond the app's own defaults domain.
 * **Uninstall:** quit app → drag `CopasLah.app` to Trash → delete the single data folder. Document exact paths in the README; provide an "Open Data Folder" or clear uninstall note in-app if feasible.
 * **Launch at login** is the only persistent system integration; turning it off or deleting the app should remove the login item. Verify this explicitly.
 * **Updates:** no auto-updater initially (keeps the zero-network promise). Manual update = replace the app bundle.
@@ -88,4 +87,3 @@ Target audience includes non-technical users:
 * Signing/placement workflow for local builds (needed for Launch at Login testing).
 * Whether v0.2 should encrypt persisted history (e.g., Keychain-derived key) or accept plaintext SwiftData.
 * When is Developer ID signing + notarization worth the paid membership (only needed once others install it)?
-* Is dropping the App Sandbox in v1.0 acceptable for auto-paste, or should auto-paste stay out of scope until then?
