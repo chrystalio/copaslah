@@ -16,6 +16,9 @@ struct ContentView: View {
     let onCopy: (ClipboardCopyPayload) -> Void
     let onClose: () -> Void
 
+    private static let releasesURL = URL(string: "https://github.com/chrystalio/copaslah/releases/latest")
+    private static let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "unknown"
+
     @State private var searchText = ""
     @State private var selectedID: ClipboardItem.ID?
     @State private var scrollRequest: ClipboardItem.ID?
@@ -156,6 +159,16 @@ struct ContentView: View {
                                 Button("Reset to Default") {
                                     resetShortcut()
                                 }
+
+                                Divider()
+
+                                Button("Check for Updates…") {
+                                    if let url = Self.releasesURL {
+                                        NSWorkspace.shared.open(url)
+                                    }
+                                }
+
+                                Text("Version \(Self.appVersion)")
                             } label: {
                                 Image(systemName: "gearshape")
                                     .frame(width: 24, height: 24)
