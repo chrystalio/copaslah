@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configurable history limit (default 100) selectable from the popover's gear menu
 - Launch at Login toggle in the popover's gear menu, backed by `SMAppService.mainApp`
 - Global keyboard shortcut (default `⌥⇧V`) to toggle the popover from any app, with a recorder in the gear menu to change or reset it
+- Clipboard image capture: copied images are saved alongside text with their original bytes, shown as thumbnails (`Image · W×H`), and copied back as images
 
 ### Changed
 
