@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Gear menu now shows the app version and a "Check for Updates…" item that opens the GitHub releases page in the default browser
 
+### Changed
+
+- Gear menu marks the shortcut as unavailable when it could not be registered at launch
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
