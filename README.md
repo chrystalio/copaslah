@@ -120,3 +120,7 @@ docs/
 ## Roadmap
 
 See [docs/PRD.md](docs/PRD.md) for requirements, risks, and open questions.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The license covers the source code; the CopasLah name and logo remain the author's brand.
