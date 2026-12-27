@@ -109,6 +109,4 @@ docs/
 
 ## Roadmap
 
-- **v1.0:** file references with thumbnails
-
-See [docs/PRD.md](docs/PRD.md) for full requirements, risks, and open questions.
+See [docs/PRD.md](docs/PRD.md) for requirements, risks, and open questions.
