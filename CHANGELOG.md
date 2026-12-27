@@ -5,16 +5,6 @@ All notable changes to CopasLah are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- DMG packaging script (`scripts/build-dmg.sh`) producing a drag-to-Applications installer in `dist/`
-
-### Changed
-
-- Minimum macOS version lowered to 14.0 (Sonoma)
-
 ## [0.2.0] - 2026-12-27
 
 ### Added
@@ -25,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Launch at Login toggle in the popover's gear menu, backed by `SMAppService.mainApp`
 - Global keyboard shortcut (default `⌥⇧V`) to toggle the popover from any app, with a recorder in the gear menu to change or reset it
 - Clipboard image capture: copied images are saved alongside text as lossless PNG (up to 10 MB), shown as thumbnails (`Image · W×H`), and copied back as images
+- DMG packaging script (`scripts/build-dmg.sh`) producing a drag-to-Applications installer in `dist/`
 
 ### Changed
 
@@ -33,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Footer redesigned into a full-width bar: item count on the left, icon-only Clear History, Settings, and Quit controls on the right
 - Footer background is now a subtle bottom-fading gradient instead of a flat bar fill
 - App icon and menu bar glyph now use the CopasLah logo mark; README shows the logo lockup
+- Minimum macOS version lowered to 14.0 (Sonoma)
 
 ## [0.1.0] - 2026-12-25
 
