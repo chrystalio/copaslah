@@ -6,7 +6,7 @@
 
 A lightweight, 100% local macOS menu bar clipboard manager built with SwiftUI. It keeps a searchable history of recently copied text so you can recall and re-copy it from the menu bar.
 
-No network requests, no telemetry, no background daemons — everything stays on your Mac.
+No network requests, no telemetry, no background daemons. Everything stays on your Mac.
 
 ## Features
 
