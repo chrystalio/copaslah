@@ -58,3 +58,7 @@ docs/superpowers/
 
 ### Local release artifacts ###
 /dist/
+
+### Swift Package Manager ###
+.build/
+.swiftpm/

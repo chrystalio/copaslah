@@ -38,12 +38,13 @@ extension ClipboardItem {
 @Observable
 final class ClipboardStore {
     static let maxItemBytes = 1_000_000
-    static let maxTotalImageBytes = 200_000_000
+    nonisolated static let maxTotalImageBytes = 200_000_000
     static let defaultHistoryLimit = 100
     static let historyLimitKey = "historyLimit"
 
     private let context: ModelContext
     private let defaults: UserDefaults
+    private let imageByteBudget: Int
 
     private(set) var items: [ClipboardItem] = []
 
@@ -54,9 +55,14 @@ final class ClipboardStore {
         }
     }
 
-    init(context: ModelContext, defaults: UserDefaults = .standard) {
+    init(
+        context: ModelContext,
+        defaults: UserDefaults = .standard,
+        imageByteBudget: Int = ClipboardStore.maxTotalImageBytes
+    ) {
         self.context = context
         self.defaults = defaults
+        self.imageByteBudget = imageByteBudget
         let storedLimit = defaults.integer(forKey: Self.historyLimitKey)
         self.historyLimit = storedLimit > 0 ? storedLimit : Self.defaultHistoryLimit
         reload()
@@ -111,9 +117,9 @@ final class ClipboardStore {
         var itemsToDelete = Array(items.dropFirst(historyLimit))
 
         var totalImageBytes = keptItems.reduce(0) { $0 + imageByteCount(for: $1) }
-        if totalImageBytes > Self.maxTotalImageBytes {
+        if totalImageBytes > imageByteBudget {
             for item in keptItems.reversed() where item.isImage {
-                guard totalImageBytes > Self.maxTotalImageBytes else { break }
+                guard totalImageBytes > imageByteBudget else { break }
                 totalImageBytes -= imageByteCount(for: item)
                 itemsToDelete.append(item)
             }
