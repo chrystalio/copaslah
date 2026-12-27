@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- DMG packaging script (`scripts/build-dmg.sh`) producing a drag-to-Applications installer in `dist/`
+
+### Changed
+
+- Minimum macOS version lowered to 14.0 (Sonoma)
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

@@ -16,3 +16,4 @@ Document frequently used workflows and commands here.
 
 Run the shortcut model check: `swiftc -swift-version 5 CopasLah/HotkeyShortcut.swift scripts/hotkey-check/main.swift -o /tmp/hotkey-check && /tmp/hotkey-check`
 Run the image processor check: `swiftc -swift-version 5 CopasLah/ClipboardImage.swift scripts/image-check/main.swift -o /tmp/image-check && /tmp/image-check`
+Build a release DMG: `./scripts/build-dmg.sh`

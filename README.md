@@ -28,8 +28,8 @@ No network requests, no telemetry, no background daemons — everything stays on
 
 ## Requirements
 
-- macOS 27.2+ (current project deployment target; the PRD's long-term minimum is macOS 14)
-- Xcode 27+
+- macOS 14+ (Sonoma)
+- Xcode 27+ (to build from source)
 
 ## Build & Run
 
@@ -44,6 +44,22 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
   xcodebuild -project CopasLah.xcodeproj -scheme CopasLah -configuration Debug \
   -destination 'platform=macOS' build
 ```
+
+To build a distributable DMG:
+
+```sh
+./scripts/build-dmg.sh
+```
+
+It writes `dist/CopasLah-<version>.dmg` (a drag-to-Applications disk image).
+
+## Install (from the DMG)
+
+1. Open `CopasLah-<version>.dmg`.
+2. Drag `CopasLah.app` into the Applications folder shortcut.
+3. First launch: right-click `CopasLah.app` → **Open** → **Open** (local builds are ad-hoc signed and not notarized, so Gatekeeper warns once).
+
+The clipboard icon appears in the menu bar; there is no Dock icon.
 
 ## Usage
 
@@ -77,6 +93,9 @@ CopasLah/
 ├── HotkeyController.swift   Carbon global hotkey registration, suspend/resume, shortcut changes
 ├── ClipboardImage.swift     Image payload model + PNG/thumbnail processing
 └── ContentView.swift        Popover UI: search, list, keyboard navigation, gear menu, Clear/Quit
+scripts/
+├── build-dmg.sh             Release build + drag-to-Applications DMG
+└── hotkey-check/, image-check/  Model checks (see AGENTS.md)
 docs/
 └── PRD.md                   Product requirements and roadmap
 ```
