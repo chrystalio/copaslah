@@ -13,7 +13,7 @@ import SwiftUI
 struct ContentView: View {
     @Bindable var store: ClipboardStore
     let hotkey: HotkeyController
-    let onCopy: (String) -> Void
+    let onCopy: (ClipboardCopyPayload) -> Void
     let onClose: () -> Void
 
     @State private var searchText = ""
@@ -273,11 +273,15 @@ struct ContentView: View {
         Button {
             copy(item)
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(item.text)
-                    .lineLimit(2)
-                    .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: item.isImage ? .center : .firstTextBaseline, spacing: 8) {
+                if item.isImage {
+                    imageRowLabel(item)
+                } else {
+                    Text(item.text)
+                        .lineLimit(2)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 TimelineView(.everyMinute) { context in
                     Text(Self.relativeTimestamp(for: item.createdAt, now: context.date))
                         .font(.caption)
@@ -304,6 +308,28 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
+    private func imageRowLabel(_ item: ClipboardItem) -> some View {
+        HStack(spacing: 8) {
+            if let thumbnailData = item.thumbnailData, let thumbnail = NSImage(data: thumbnailData) {
+                Image(nsImage: thumbnail)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            } else {
+                Image(systemName: "photo")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, height: 40)
+            }
+            Text("Image · \(item.imageWidth ?? 0)×\(item.imageHeight ?? 0)")
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private static func relativeTimestamp(for date: Date, now: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
@@ -313,7 +339,11 @@ struct ContentView: View {
     }
 
     private func copy(_ item: ClipboardItem) {
-        onCopy(item.text)
+        if let imageData = item.imageData {
+            onCopy(.image(imageData))
+        } else {
+            onCopy(.text(item.text))
+        }
         onClose()
     }
 

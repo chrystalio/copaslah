@@ -12,6 +12,7 @@ final class PasteboardWatcher {
     private let store: ClipboardStore
     private var lastChangeCount: Int
     private var task: Task<Void, Never>?
+    private var imageProcessingTask: Task<Void, Never>?
 
     init(pasteboard: NSPasteboard = .general, store: ClipboardStore) {
         self.pasteboard = pasteboard
@@ -33,11 +34,19 @@ final class PasteboardWatcher {
     func stop() {
         task?.cancel()
         task = nil
+        imageProcessingTask?.cancel()
+        imageProcessingTask = nil
     }
 
     func write(_ text: String) {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+        lastChangeCount = pasteboard.changeCount
+    }
+
+    func write(imageData: Data) {
+        pasteboard.clearContents()
+        pasteboard.setData(imageData, forType: .png)
         lastChangeCount = pasteboard.changeCount
     }
 
@@ -50,6 +59,31 @@ final class PasteboardWatcher {
             return
         }
 
-        store.capture(pasteboard.string(forType: .string))
+        let types = pasteboard.types ?? []
+        if types.contains(.fileURL) { return }
+
+        let plainText = pasteboard.string(forType: .string)
+        let hasPlainText = !(plainText ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if hasPlainText {
+            store.capture(plainText)
+            return
+        }
+
+        if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff) {
+            captureImage(data)
+        }
+    }
+
+    private func captureImage(_ data: Data) {
+        let capturedAt = Date()
+        let previous = imageProcessingTask
+        imageProcessingTask = Task { [weak self] in
+            _ = await previous?.value
+            let image = await Task.detached(priority: .userInitiated) {
+                ClipboardImageProcessor.process(data)
+            }.value
+            guard let image, let self else { return }
+            self.store.capture(image, createdAt: capturedAt)
+        }
     }
 }

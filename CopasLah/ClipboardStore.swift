@@ -6,11 +6,30 @@ import SwiftData
 final class ClipboardItem {
     var text: String
     var createdAt: Date
+    @Attribute(.externalStorage) var imageData: Data?
+    var thumbnailData: Data?
+    var imageWidth: Int?
+    var imageHeight: Int?
+    var imageDigest: Data?
 
     init(text: String, createdAt: Date = .now) {
         self.text = text
         self.createdAt = createdAt
     }
+
+    init(image: ClipboardImage, createdAt: Date = .now) {
+        self.text = ""
+        self.imageData = image.pngData
+        self.thumbnailData = image.thumbnailData
+        self.imageWidth = image.width
+        self.imageHeight = image.height
+        self.imageDigest = image.digest
+        self.createdAt = createdAt
+    }
+}
+
+extension ClipboardItem {
+    var isImage: Bool { imageWidth != nil }
 }
 
 @MainActor
@@ -51,6 +70,19 @@ final class ClipboardStore {
         }
 
         context.insert(ClipboardItem(text: text))
+        save()
+        reload()
+        enforceLimit()
+    }
+
+    func capture(_ image: ClipboardImage?, createdAt: Date = .now) {
+        guard let image else { return }
+
+        for existing in items where existing.imageDigest == image.digest {
+            context.delete(existing)
+        }
+
+        context.insert(ClipboardItem(image: image, createdAt: createdAt))
         save()
         reload()
         enforceLimit()

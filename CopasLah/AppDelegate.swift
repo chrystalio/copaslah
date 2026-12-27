@@ -30,8 +30,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             rootView: ContentView(
                 store: store,
                 hotkey: hotkey,
-                onCopy: { [weak self] text in
-                    self?.watcher?.write(text)
+                onCopy: { [weak self] payload in
+                    switch payload {
+                    case .text(let text):
+                        self?.watcher?.write(text)
+                    case .image(let data):
+                        self?.watcher?.write(imageData: data)
+                    }
                 },
                 onClose: { [weak self] in
                     self?.popover?.performClose(nil)
